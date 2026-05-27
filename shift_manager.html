@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShiftManager — パーソナルジム専用</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f8f8f7;
+  --card:#ffffff;
+  --border:rgba(0,0,0,0.12);
+  --border-hover:rgba(0,0,0,0.25);
+  --text:#1a1a1a;
+  --muted:#6b6b6b;
+  --hint:#777;
+  --bg-secondary:#f2f2f0;
+  --bg-info:#e6f1fb;--text-info:#185fa5;--border-info:#b5d4f4;
+  --bg-warn:#faeeda;--text-warn:#854f0b;--border-warn:#fac775;
+  --bg-success:#eaf3de;--text-success:#3b6d11;--border-success:#c0dd97;
+  --bg-danger:#fcebeb;--text-danger:#a32d2d;--border-danger:#f7c1c1;
+  --accent:#e94560;
+  --radius-md:8px;--radius-lg:12px;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#1a1a1a;--card:#242424;--border:rgba(255,255,255,0.12);--border-hover:rgba(255,255,255,0.3);
+    --text:#f0f0f0;--muted:#9a9a9a;--hint:#888;--bg-secondary:#2a2a2a;
+    --bg-info:#0c3358;--text-info:#85b7eb;--border-info:#185fa5;
+    --bg-warn:#3d2800;--text-warn:#ef9f27;--border-warn:#854f0b;
+    --bg-success:#1a2e0a;--text-success:#97c459;--border-success:#3b6d11;
+    --bg-danger:#3d0f0f;--text-danger:#f09595;--border-danger:#a32d2d;
+  }
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:1.5rem 1rem}
+.app{max-width:700px;margin:0 auto}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem}
+.logo{font-size:20px;font-weight:600;color:var(--text)}
+.logo span{color:var(--accent)}
+.logged-label{font-size:12px;color:var(--muted)}
+.tabs{display:flex;gap:4px;background:var(--bg-secondary);padding:4px;border-radius:var(--radius-lg);margin-bottom:1.5rem}
+.tab{flex:1;padding:8px 4px;border:none;background:transparent;border-radius:var(--radius-md);font-size:13px;cursor:pointer;color:var(--muted);transition:all 0.15s;font-family:inherit}
+.tab.active{background:var(--card);color:var(--text);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,0.1)}
+.tab:hover:not(.active){background:var(--card);color:var(--text)}
+.section{display:none}.section.active{display:block}
+.card{background:var(--card);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:1rem 1.25rem;margin-bottom:1rem}
+.card-title{font-size:11px;font-weight:600;color:var(--muted);margin-bottom:1rem;text-transform:uppercase;letter-spacing:0.07em}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.metric{background:var(--bg-secondary);border-radius:var(--radius-md);padding:12px 1rem}
+.metric-label{font-size:12px;color:var(--muted);margin-bottom:4px}
+.metric-value{font-size:22px;font-weight:600;color:var(--text)}
+.metric-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.badge{display:inline-block;font-size:11px;padding:3px 8px;border-radius:20px;font-weight:600}
+.badge-am{background:var(--bg-info);color:var(--text-info)}
+.badge-pm{background:var(--bg-warn);color:var(--text-warn)}
+.badge-off{background:var(--bg-secondary);color:var(--muted)}
+.badge-ng{background:var(--bg-danger);color:var(--text-danger)}
+.badge-ok{background:var(--bg-success);color:var(--text-success)}
+.hint{font-size:12px;color:var(--text-info);background:var(--bg-info);border:0.5px solid var(--border-info);padding:8px 12px;border-radius:var(--radius-md);margin-bottom:1rem;line-height:1.5}
+.alert-warn{font-size:12px;color:var(--text-warn);background:var(--bg-warn);border:0.5px solid var(--border-warn);padding:8px 12px;border-radius:var(--radius-md);margin-bottom:8px;line-height:1.5}
+.cal-header{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:4px}
+.cal-day-name{text-align:center;font-size:11px;color:var(--muted);padding:4px 0;font-weight:500}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.cal-cell{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:var(--radius-md);border:0.5px solid transparent;cursor:pointer;font-size:12px;color:var(--text);transition:all 0.1s;user-select:none;background:var(--bg-secondary)}
+.cal-cell:hover:not(.empty){border-color:var(--border-hover);transform:scale(1.05)}
+.cal-cell.empty{cursor:default;background:transparent}
+.cal-cell.selected-am{background:var(--bg-info);border-color:var(--border-info);color:var(--text-info)}
+.cal-cell.selected-pm{background:var(--bg-warn);border-color:var(--border-warn);color:var(--text-warn)}
+.cal-cell.selected-both{background:var(--bg-success);border-color:var(--border-success);color:var(--text-success)}
+.cal-cell.selected-ng{background:var(--bg-danger);border-color:var(--border-danger);color:var(--text-danger)}
+.cal-label{font-size:9px;line-height:1;margin-top:1px;font-weight:600}
+.cal-legend{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted)}
+.legend-dot{width:12px;height:12px;border-radius:3px}
+.mode-select{display:flex;gap:4px;margin-bottom:1rem;flex-wrap:wrap}
+.mode-btn{padding:6px 14px;border-radius:20px;font-size:12px;border:0.5px solid var(--border);background:var(--card);cursor:pointer;color:var(--muted);font-family:inherit;transition:all 0.1s;font-weight:500}
+.mode-btn.active{background:var(--text);color:var(--card);border-color:var(--text)}
+.mode-btn:hover:not(.active){background:var(--bg-secondary)}
+.btn{padding:9px 18px;border-radius:var(--radius-md);font-size:13px;cursor:pointer;font-family:inherit;font-weight:600;transition:all 0.15s;border:0.5px solid var(--border);background:var(--card);color:var(--text)}
+.btn:hover{background:var(--bg-secondary)}
+.btn:active{transform:scale(0.98)}
+.btn-primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn-primary:hover{opacity:0.88}
+.btn-row{display:flex;gap:8px;margin-top:1rem;flex-wrap:wrap}
+select,input[type=password],input[type=text]{font-family:inherit;font-size:13px;padding:9px 12px;border:0.5px solid var(--border);border-radius:var(--radius-md);background:var(--card);color:var(--text);outline:none;transition:border-color 0.15s}
+select:focus,input:focus{border-color:var(--accent)}
+.staff-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:0.5px solid var(--border)}
+.staff-row:last-child{border-bottom:none}
+.avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex-shrink:0}
+.progress-bar{height:5px;background:var(--bg-secondary);border-radius:3px;overflow:hidden;margin-top:6px}
+.progress-fill{height:100%;border-radius:3px;transition:width 0.4s}
+.shift-table{width:100%;border-collapse:collapse;font-size:13px}
+.shift-table th{text-align:left;padding:8px;border-bottom:0.5px solid var(--border);color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:0.04em}
+.shift-table td{padding:8px;border-bottom:0.5px solid var(--border);color:var(--text)}
+.shift-table tr:last-child td{border-bottom:none}
+.shift-table tr:hover td{background:var(--bg-secondary)}
+.store-pill{display:inline-block;font-size:11px;padding:2px 8px;border-radius:10px;font-weight:600}
+.store-asa{background:#E6F1FB;color:#185FA5}
+.store-oga{background:#E1F5EE;color:#0F6E56}
+.store-omae{background:#FAEEDA;color:#854F0B}
+.owner-cal{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.ow-table{min-width:600px;width:100%;border-collapse:collapse;font-size:11px}
+.ow-table th{padding:5px 3px;border:0.5px solid var(--border);text-align:center;font-weight:600;color:var(--muted);background:var(--bg-secondary);font-size:10px}
+.ow-table td{padding:3px;border:0.5px solid var(--border);text-align:center;vertical-align:middle;min-width:34px}
+.ow-name{font-size:10px;font-weight:600;color:var(--text);cursor:pointer;padding:3px 1px;border-radius:3px}
+.ow-name:hover{background:var(--bg-secondary)}
+.ow-empty{color:var(--muted);font-size:10px;cursor:pointer}
+.ow-hol{background:var(--bg-secondary)}
+.confirm-row{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:0.5px solid var(--border)}
+.confirm-row:last-child{border-bottom:none}
+.confirm-info{font-size:13px;color:var(--text)}
+.confirm-sub{font-size:12px;color:var(--muted);margin-top:3px}
+.success-msg{margin-top:8px;font-size:13px;color:var(--text-success);background:var(--bg-success);border:0.5px solid var(--border-success);padding:8px 12px;border-radius:var(--radius-md)}
+.err-msg{margin-top:8px;font-size:12px;color:var(--text-danger)}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="logo">Shift<span>Manager</span> <span style="font-size:12px;font-weight:400;color:var(--muted)">— パーソナルジム専用</span></div>
+    <div class="logged-label" id="logged-in-label"></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('staff')"><i class="ti ti-user"></i> スタッフ入力</button>
+    <button class="tab" onclick="switchTab('auto')"><i class="ti ti-sparkles"></i> 自動生成</button>
+    <button class="tab" onclick="switchTab('owner')"><i class="ti ti-adjustments"></i> オーナー調整</button>
+    <button class="tab" onclick="switchTab('confirm')"><i class="ti ti-check"></i> 確認・承認</button>
+  </div>
+
+  <!-- STAFF INPUT -->
+  <div id="tab-staff" class="section active">
+    <div class="card" id="login-card">
+      <div class="card-title">ログイン</div>
+      <div class="hint"><i class="ti ti-info-circle"></i> プロトタイプ版：名前を選んで好きな4桁のPINを入力してください（何でもOK）</div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <select id="staff-select" style="flex:1;min-width:160px">
+          <option value="">スタッフを選択...</option>
+          <option value="tanaka">田中 健太（正社員）</option>
+          <option value="suzuki">鈴木 あい（正社員）</option>
+          <option value="yamada">山田 誠（正社員）</option>
+          <option value="sato">佐藤 里奈（イレギュラー）</option>
+          <option value="owner">オーナー</option>
+          <option value="ito">伊藤 剛（業務委託）</option>
+          <option value="nakamura">中村 美咲（業務委託）</option>
+        </select>
+        <input type="password" placeholder="PIN（4桁）" maxlength="4" id="pin-input" style="width:120px" oninput="if(this.value.length===4)document.getElementById('login-btn').focus()">
+        <button class="btn btn-primary" id="login-btn" onclick="doLogin()">ログイン</button>
+      </div>
+      <div id="login-err" class="err-msg" style="display:none"></div>
+    </div>
+
+    <div id="staff-panel" style="display:none">
+      <div class="card">
+        <div class="card-title">希望シフト入力 — <span id="month-label-display">2025年6月</span></div>
+        <div class="hint"><i class="ti ti-hand-click"></i> モードを選んでから日付をタップ。もう一度タップすると解除します。</div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:1rem">
+          <button class="btn" style="padding:6px 12px" onclick="prevMonth()">‹</button>
+          <span style="font-weight:600;font-size:15px;color:var(--text);flex:1;text-align:center" id="month-label-nav">2025年6月</span>
+          <button class="btn" style="padding:6px 12px" onclick="nextMonth()">›</button>
+        </div>
+        <div class="mode-select">
+          <button class="mode-btn active" onclick="setMode('am',this)">AM希望</button>
+          <button class="mode-btn" onclick="setMode('pm',this)">PM希望</button>
+          <button class="mode-btn" onclick="setMode('both',this)">AM/PM両方</button>
+          <button class="mode-btn" onclick="setMode('ng',this)">NG日</button>
+          <button class="mode-btn" onclick="setMode('clear',this)">クリア</button>
+        </div>
+        <div class="cal-header">
+          <div class="cal-day-name" style="color:#e94560">日</div>
+          <div class="cal-day-name">月</div>
+          <div class="cal-day-name">火</div>
+          <div class="cal-day-name">水</div>
+          <div class="cal-day-name">木</div>
+          <div class="cal-day-name">金</div>
+          <div class="cal-day-name" style="color:#4a9eff">土</div>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+        <div class="cal-legend">
+          <div class="legend-item"><div class="legend-dot" style="background:var(--bg-info);border:0.5px solid var(--border-info)"></div>AM希望</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--bg-warn);border:0.5px solid var(--border-warn)"></div>PM希望</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--bg-success);border:0.5px solid var(--border-success)"></div>AM/PM両方</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--bg-danger);border:0.5px solid var(--border-danger)"></div>NG日</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">今月の入力状況</div>
+        <div class="grid3">
+          <div class="metric"><div class="metric-label">AM希望</div><div class="metric-value" id="cnt-am">0</div><div class="metric-sub">日</div></div>
+          <div class="metric"><div class="metric-label">PM希望</div><div class="metric-value" id="cnt-pm">0</div><div class="metric-sub">日</div></div>
+          <div class="metric"><div class="metric-label">NG日</div><div class="metric-value" id="cnt-ng">0</div><div class="metric-sub">日</div></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="saveWishes()">希望を保存する</button>
+          <button class="btn" onclick="clearAll()">リセット</button>
+          <button class="btn" onclick="doLogout()">ログアウト</button>
+        </div>
+        <div id="save-msg" style="display:none" class="success-msg">✓ 保存しました！オーナーに通知されます。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUTO GENERATE -->
+  <div id="tab-auto" class="section">
+    <div class="card">
+      <div class="card-title">シフト自動生成</div>
+      <div class="hint">希望提出済み：7名中 <strong>6名</strong>（未提出：伊藤 剛）</div>
+      <div class="alert-warn"><i class="ti ti-alert-triangle"></i> 自動生成後、未充足枠はオーナーが調整します</div>
+      <div class="grid2" style="margin-bottom:1rem">
+        <div class="metric"><div class="metric-label">対象スタッフ</div><div class="metric-value">7</div><div class="metric-sub">名</div></div>
+        <div class="metric"><div class="metric-label">必要シフト枠</div><div class="metric-value">162</div><div class="metric-sub">枠 / 月</div></div>
+      </div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:8px;font-weight:600">生成ルール</div>
+      <div style="display:flex;flex-direction:column;gap:10px;font-size:13px;margin-bottom:1.5rem;color:var(--text)">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" checked> 正社員：月20日・8時間上限</label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" checked> 佐藤さん：月18日上限</label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" checked> 定休日・NG日を除外</label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" checked> 担当店舗を優先</label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox"> 連続7日以上の勤務を避ける</label>
+      </div>
+      <button class="btn btn-primary" onclick="runAutoGen()" id="gen-btn" style="width:100%;padding:12px">シフト案を自動生成する</button>
+    </div>
+    <div id="gen-result" style="display:none">
+      <div class="card">
+        <div class="card-title">生成結果</div>
+        <div class="grid3">
+          <div class="metric"><div class="metric-label">充足率</div><div class="metric-value">94%</div><div class="progress-bar"><div class="progress-fill" style="width:94%;background:var(--accent)"></div></div></div>
+          <div class="metric"><div class="metric-label">未充足枠</div><div class="metric-value" style="color:var(--text-danger)">10</div><div class="metric-sub">要調整</div></div>
+          <div class="metric"><div class="metric-label">自動割当</div><div class="metric-value">152</div><div class="metric-sub">枠</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">未充足枠（要調整）</div>
+        <table class="shift-table">
+          <tr><th>日付</th><th>店舗</th><th>シフト</th><th>状況</th></tr>
+          <tr><td>6/3（火）</td><td><span class="store-pill store-oga">小笠</span></td><td><span class="badge badge-pm">PM</span></td><td><span class="badge badge-ng">未割当</span></td></tr>
+          <tr><td>6/7（土）</td><td><span class="store-pill store-asa">浅羽</span></td><td><span class="badge badge-am">AM</span></td><td><span class="badge badge-ng">未割当</span></td></tr>
+          <tr><td>6/12（木）</td><td><span class="store-pill store-omae">御前崎</span></td><td><span class="badge badge-pm">PM</span></td><td><span class="badge badge-ng">未割当</span></td></tr>
+          <tr><td>6/19（木）</td><td><span class="store-pill store-oga">小笠</span></td><td><span class="badge badge-am">AM</span></td><td><span class="badge badge-ng">未割当</span></td></tr>
+        </table>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="switchTab('owner')">オーナー調整画面へ →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OWNER ADJUST -->
+  <div id="tab-owner" class="section">
+    <div class="card">
+      <div class="card-title">シフト調整カレンダー — 2025年6月</div>
+      <div class="alert-warn" style="margin-bottom:1rem"><i class="ti ti-alert-triangle"></i> 赤背景 = 未充足枠。スタッフ名をクリックして変更できます。</div>
+      <div class="owner-cal">
+        <table class="ow-table" id="owner-table"></table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">スタッフ別稼働状況</div>
+      <div id="staff-workload"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="finalizeShift()">シフトを確定して通知する</button>
+      <button class="btn">Excelエクスポート</button>
+    </div>
+    <div id="finalize-msg" style="display:none" class="success-msg">✓ シフトを確定しました。全スタッフに通知されました。</div>
+  </div>
+
+  <!-- CONFIRM -->
+  <div id="tab-confirm" class="section">
+    <div class="card">
+      <div class="card-title">確定シフト確認 — 田中 健太</div>
+      <div class="hint"><i class="ti ti-bell"></i> 2025年6月のシフトが確定しました。内容を確認して承認してください。</div>
+      <div class="confirm-row"><div class="confirm-info">6月2日（月）<div class="confirm-sub"><span class="store-pill store-asa">浅羽</span> AM 9:00〜13:00</div></div><span class="badge badge-am">AM</span></div>
+      <div class="confirm-row"><div class="confirm-info">6月4日（水）<div class="confirm-sub" style="color:var(--muted)">浅羽 定休日</div></div><span class="badge badge-off">休み</span></div>
+      <div class="confirm-row"><div class="confirm-info">6月5日（木）<div class="confirm-sub"><span class="store-pill store-asa">浅羽</span> PM 13:00〜21:00</div></div><span class="badge badge-pm">PM</span></div>
+      <div class="confirm-row"><div class="confirm-info">6月9日（月）<div class="confirm-sub"><span class="store-pill store-oga">小笠</span> AM 9:00〜13:00</div></div><span class="badge badge-am">AM</span></div>
+      <div class="confirm-row"><div class="confirm-info">6月16日（月）<div class="confirm-sub"><span class="store-pill store-asa">浅羽</span> AM 9:00〜13:00</div></div><span class="badge badge-am">AM</span></div>
+      <div class="confirm-row"><div class="confirm-info">6月20日（金）<div class="confirm-sub"><span class="store-pill store-omae">御前崎</span> PM 13:00〜22:00</div></div><span class="badge badge-pm">PM</span></div>
+      <div class="grid3" style="margin-top:1rem">
+        <div class="metric"><div class="metric-label">今月の出勤</div><div class="metric-value">20</div><div class="metric-sub">日 / 上限20日</div></div>
+        <div class="metric"><div class="metric-label">AM</div><div class="metric-value">11</div><div class="metric-sub">シフト</div></div>
+        <div class="metric"><div class="metric-label">PM</div><div class="metric-value">9</div><div class="metric-sub">シフト</div></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="approveShift()" id="approve-btn">このシフトを承認する ✓</button>
+        <button class="btn" onclick="alert('変更リクエスト機能：本番版で実装予定')">変更をリクエスト</button>
+      </div>
+      <div id="approve-msg" style="display:none" class="success-msg">✓ 承認しました！オーナーに通知されます。</div>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentMode='am',cellStates={},curYear=2025,curMonth=6,loggedInStaff=null;
+
+const staffData={
+  tanaka:{name:'田中 健太',type:'正社員',maxDays:20,bg:'#E6F1FB',color:'#185FA5'},
+  suzuki:{name:'鈴木 あい',type:'正社員',maxDays:20,bg:'#EAF3DE',color:'#3B6D11'},
+  yamada:{name:'山田 誠',type:'正社員',maxDays:20,bg:'#FAEEDA',color:'#854F0B'},
+  sato:{name:'佐藤 里奈',type:'イレギュラー',maxDays:18,bg:'#FCEBEB',color:'#A32D2D'},
+  owner:{name:'オーナー',type:'オーナー',maxDays:null,bg:'#EEEDFE',color:'#3C3489'},
+  ito:{name:'伊藤 剛',type:'業務委託',maxDays:null,bg:'#E1F5EE',color:'#085041'},
+  nakamura:{name:'中村 美咲',type:'業務委託',maxDays:null,bg:'#FAECE7',color:'#712B13'},
+};
+
+function switchTab(t){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(tab=>tab.classList.remove('active'));
+  document.getElementById('tab-'+t).classList.add('active');
+  const idx={staff:0,auto:1,owner:2,confirm:3}[t];
+  document.querySelectorAll('.tab')[idx].classList.add('active');
+  if(t==='owner')buildOwnerTable();
+}
+
+function doLogin(){
+  const sel=document.getElementById('staff-select').value;
+  const pin=document.getElementById('pin-input').value;
+  const err=document.getElementById('login-err');
+  if(!sel){err.textContent='スタッフを選択してください';err.style.display='block';return;}
+  if(pin.length!==4||!/^\d{4}$/.test(pin)){err.textContent='4桁の数字を入力してください';err.style.display='block';return;}
+  err.style.display='none';
+  loggedInStaff=sel;
+  const s=staffData[sel];
+  document.getElementById('logged-in-label').textContent=s.name+' でログイン中';
+  document.getElementById('login-card').style.display='none';
+  document.getElementById('staff-panel').style.display='block';
+  buildCalendar();
+}
+
+function doLogout(){
+  loggedInStaff=null;cellStates={};
+  document.getElementById('logged-in-label').textContent='';
+  document.getElementById('login-card').style.display='block';
+  document.getElementById('staff-panel').style.display='none';
+  document.getElementById('staff-select').value='';
+  document.getElementById('pin-input').value='';
+}
+
+function setMode(m,el){
+  currentMode=m;
+  document.querySelectorAll('.mode-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function buildCalendar(){
+  const grid=document.getElementById('cal-grid');
+  grid.innerHTML='';
+  const label=curYear+'年'+curMonth+'月';
+  document.getElementById('month-label-display').textContent=label;
+  document.getElementById('month-label-nav').textContent=label;
+  const first=new Date(curYear,curMonth-1,1).getDay();
+  const days=new Date(curYear,curMonth,0).getDate();
+  for(let i=0;i<first;i++){const c=document.createElement('div');c.className='cal-cell empty';grid.appendChild(c);}
+  for(let d=1;d<=days;d++){
+    const c=document.createElement('div');
+    c.className='cal-cell';
+    const span=document.createElement('span');span.textContent=d;c.appendChild(span);
+    const key=curYear+'-'+curMonth+'-'+d;
+    applyStateClass(c,cellStates[key]);
+    c.onclick=()=>toggleCell(d,c);
+    grid.appendChild(c);
+  }
+  updateCounts();
+}
+
+function applyStateClass(c,state){
+  c.classList.remove('selected-am','selected-pm','selected-both','selected-ng');
+  const lbl=c.querySelector('.cal-label');if(lbl)lbl.remove();
+  if(!state)return;
+  c.classList.add('selected-'+state);
+  const l=document.createElement('span');l.className='cal-label';
+  l.textContent={am:'AM',pm:'PM',both:'両',ng:'NG'}[state]||'';
+  c.appendChild(l);
+}
+
+function toggleCell(d,c){
+  const key=curYear+'-'+curMonth+'-'+d;
+  if(currentMode==='clear'||cellStates[key]===currentMode){delete cellStates[key];}
+  else{cellStates[key]=currentMode;}
+  applyStateClass(c,cellStates[key]);
+  updateCounts();
+}
+
+function updateCounts(){
+  let am=0,pm=0,ng=0;
+  Object.values(cellStates).forEach(v=>{
+    if(v==='am'||v==='both')am++;
+    if(v==='pm'||v==='both')pm++;
+    if(v==='ng')ng++;
+  });
+  document.getElementById('cnt-am').textContent=am;
+  document.getElementById('cnt-pm').textContent=pm;
+  document.getElementById('cnt-ng').textContent=ng;
+}
+
+function prevMonth(){curMonth--;if(curMonth<1){curMonth=12;curYear--;}buildCalendar();}
+function nextMonth(){curMonth++;if(curMonth>12){curMonth=1;curYear++;}buildCalendar();}
+
+function saveWishes(){
+  const m=document.getElementById('save-msg');m.style.display='block';
+  setTimeout(()=>m.style.display='none',3000);
+}
+function clearAll(){cellStates={};buildCalendar();}
+
+function runAutoGen(){
+  const btn=document.getElementById('gen-btn');
+  btn.textContent='生成中...';btn.disabled=true;
+  setTimeout(()=>{
+    btn.textContent='シフト案を自動生成する';btn.disabled=false;
+    document.getElementById('gen-result').style.display='block';
+  },1400);
+}
+
+const stores=[{id:'浅羽',cls:'store-asa',hol:3},{id:'小笠',cls:'store-oga',hol:0},{id:'御前崎',cls:'store-omae',hol:-1}];
+const seed=[['田中','鈴木'],['山田','佐藤'],['田中','中村'],['鈴木','山田'],['佐藤','田中'],['中村','鈴木'],['山田','オーナー'],['田中','佐藤'],['鈴木','中村'],['山田','田中']];
+
+function buildOwnerTable(){
+  const t=document.getElementById('owner-table');
+  const days=30;
+  let h='<tr><th>店舗</th><th>区分</th>';
+  for(let d=1;d<=days;d++){
+    const dow=['日','月','火','水','木','金','土'][new Date(2025,5,d).getDay()];
+    const isW=new Date(2025,5,d).getDay()===3;
+    h+='<th style="'+(isW?'background:var(--bg-warn);':'')+'">'+(d<10?'0'+d:d)+'<br>'+dow+'</th>';
+  }
+  h+='</tr>';
+  stores.forEach(store=>{
+    ['AM','PM'].forEach(shift=>{
+      let row='<tr><td style="font-weight:600;white-space:nowrap;padding:4px 6px"><span class="store-pill '+store.cls+'">'+store.id+'</span></td><td style="padding:3px 4px"><span class="badge '+(shift==='AM'?'badge-am':'badge-pm')+'">'+shift+'</span></td>';
+      for(let d=1;d<=days;d++){
+        const dow=new Date(2025,5,d).getDay();
+        if(store.hol===dow){row+='<td class="ow-hol" style="font-size:10px;color:var(--muted)">休</td>';continue;}
+        const isEmpty=(d===3&&store.id==='小笠'&&shift==='PM')||(d===7&&store.id==='浅羽'&&shift==='AM')||(d===12&&store.id==='御前崎'&&shift==='PM');
+        const idx=(d+shift.length)%10;
+        const name=isEmpty?null:seed[idx][stores.indexOf(store)%2];
+        row+='<td style="'+(isEmpty?'border:1.5px solid var(--border-danger);background:var(--bg-danger);':'')+'">'+
+          (name?'<div class="ow-name" onclick="cycleStaff(this)">'+name+'</div>':'<div class="ow-empty" onclick="cycleStaff(this)">—</div>')+
+          '</td>';
+      }
+      row+='</tr>';
+      h+=row;
+    });
+  });
+  t.innerHTML=h;
+  buildWorkload();
+}
+
+function cycleStaff(el){
+  const ns=['田中','鈴木','山田','佐藤','オーナー','伊藤','中村','—'];
+  const cur=el.textContent.trim();
+  const next=ns[(ns.indexOf(cur)+1)%ns.length];
+  el.textContent=next;
+  el.className=next==='—'?'ow-empty':'ow-name';
+}
+
+function buildWorkload(){
+  const wl=document.getElementById('staff-workload');
+  wl.innerHTML=Object.entries(staffData).map(([id,s])=>{
+    const d=s.maxDays?Math.round(s.maxDays*0.88):10;
+    const max=s.maxDays||20;
+    const pct=Math.min(100,Math.round(d/max*100));
+    return '<div class="staff-row">'+
+      '<div class="avatar" style="background:'+s.bg+';color:'+s.color+'">'+s.name[0]+'</div>'+
+      '<div style="flex:1"><div style="font-size:14px;font-weight:600;color:var(--text)">'+s.name+'</div>'+
+      '<div class="progress-bar"><div class="progress-fill" style="width:'+pct+'%;background:'+(pct>90?'var(--accent)':'#4a9eff')+'"></div></div></div>'+
+      '<div style="text-align:right"><div style="font-size:13px;font-weight:600;color:var(--text)">'+d+'日</div>'+
+      '<div style="font-size:11px;color:var(--muted)">'+(s.maxDays?'/ '+s.maxDays+'日':'業務委託')+'</div></div>'+
+      '</div>';
+  }).join('');
+}
+
+function finalizeShift(){
+  const m=document.getElementById('finalize-msg');m.style.display='block';
+  setTimeout(()=>m.style.display='none',4000);
+}
+
+function approveShift(){
+  document.getElementById('approve-msg').style.display='block';
+  const btn=document.getElementById('approve-btn');
+  btn.textContent='承認済み ✓';btn.disabled=true;
+}
+
+buildCalendar();
+buildOwnerTable();
+</script>
+</body>
+</html>
